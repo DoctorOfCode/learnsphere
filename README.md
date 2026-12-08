@@ -14,7 +14,7 @@
 [![CI Workflow](https://img.shields.io/badge/GitHub%20Actions-CI%20Configured-64748b?style=flat-square&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb?style=flat-square)](LICENSE)
 
-**Quick Links:** [Architecture Guide](docs/architecture.md) | [ER Diagram & Schema](docs/er-diagram.md) | [Test Plan & Coverage](docs/test-plan.md) | [REST & MVC Routes](#9-rest--json-api--mvc-route-reference) | [Docker Quick Start](#7-quick-start--deployment) | [Contributing](CONTRIBUTING.md)
+**Quick Links:** [Architecture Guide](docs/architecture.md) | [ER Diagram & Schema](docs/er-diagram.md) | [Test Plan & Coverage](docs/test-plan.md) | [REST & MVC Routes](#9-rest--json-api--mvc-route-reference) | [One-Click Launchers](#7-quick-start--deployment) | [Contributing](CONTRIBUTING.md)
 
 ---
 
@@ -36,8 +36,9 @@
    - [25-Table 3NF Domain Breakdown](#25-table-3nf-domain-breakdown)
 6. [Tech Stack & Dependencies](#6-tech-stack--dependencies)
 7. [Quick Start & Deployment](#7-quick-start--deployment)
-   - [Option 1: One-Command Docker Compose](#option-1-one-command-docker-compose)
-   - [Option 2: Local Tomcat 10.1 + MySQL 8 Setup](#option-2-local-tomcat-101--mysql-8-setup)
+   - [Option 1: One-Click Windows Launchers (`start.bat` / `stop.bat`)](#option-1-one-click-windows-launchers-startbat--stopbat)
+   - [Option 2: Docker Compose CLI (macOS / Linux / Windows)](#option-2-docker-compose-cli-macos--linux--windows)
+   - [Option 3: Local Tomcat 10.1 + MySQL 8 Setup](#option-3-local-tomcat-101--mysql-8-setup)
    - [Environment Configuration Reference](#environment-configuration-reference)
 8. [Development Demo Accounts](#8-development-demo-accounts)
 9. [REST / JSON API & MVC Route Reference](#9-rest--json-api--mvc-route-reference)
@@ -193,7 +194,20 @@ erDiagram
 
 ## 7. Quick Start & Deployment
 
-### Option 1: One-Command Docker Compose
+### Option 1: One-Click Windows Launchers (`start.bat` / `stop.bat`)
+
+```powershell
+# Creates .env with generated local DB passwords if missing, builds & starts Docker Compose, and opens http://localhost:8080
+start.bat
+
+# Stop containers cleanly (preserves MySQL data volume)
+stop.bat
+
+# Stop containers and wipe database volume for a fresh schema/seed reset
+stop.bat --clean
+```
+
+### Option 2: Docker Compose CLI (macOS / Linux / Windows)
 
 ```bash
 cp .env.example .env
@@ -206,7 +220,7 @@ docker compose up --build
 - MySQL runs on internal container port `3306` only (`expose` without host port binding)
 - `database/schema.sql` always runs on initial volume creation; `docker/mysql-init-dev.sh` imports `database/seed.sql` **only** when `APP_ENV=development` or `dev`.
 
-### Option 2: Local Tomcat 10.1 + MySQL 8 Setup
+### Option 3: Local Tomcat 10.1 + MySQL 8 Setup
 
 1. Create the MySQL schema (and optionally seed demo data for local development):
    ```bash
@@ -342,7 +356,9 @@ learnsphere/
 ├── LICENSE
 ├── SECURITY.md
 ├── docker-compose.yml
-└── pom.xml
+├── pom.xml
+├── start.bat
+└── stop.bat
 ```
 
 ---
