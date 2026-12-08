@@ -197,13 +197,17 @@ erDiagram
 ### Option 1: One-Click Windows Launchers (`start.bat` / `stop.bat`)
 
 ```powershell
-# Creates .env with generated local DB passwords if missing, builds & starts Docker Compose, and opens http://localhost:8080
+# Uses Docker Compose when running; otherwise auto-detects JDK 17/21, Maven, MySQL 8,
+# and Tomcat 10.1, imports schema/seed if needed, deploys learnersphere.war, and opens browser
 start.bat
 
-# Stop containers cleanly (preserves MySQL data volume)
+# Force local native Tomcat 10.1 + MySQL 8 mode directly
+start.bat --local
+
+# Stop running Docker containers or local Tomcat cleanly
 stop.bat
 
-# Stop containers and wipe database volume for a fresh schema/seed reset
+# Also delete Docker MySQL volume or undeploy local Tomcat WAR
 stop.bat --clean
 ```
 
