@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#g6)"/>
+  <circle cx="530" cy="270" r="105" fill="rgba(255,255,255,0.1)"/>
+  <text x="48" y="110" fill="#ddd6fe" font-family="sans-serif" font-size="20" font-weight="700">DATA SCIENCE · ANALYTICS</text>
+  <text x="48" y="168" fill="#ffffff" font-family="sans-serif" font-size="36" font-weight="800">Applied Data Science</text>
+  <text x="48" y="214" fill="#ede9fe" font-family="sans-serif" font-size="24" font-weight="600">Exploratory Analytics</text>
+  <rect x="48" y="255" width="160" height="36" rx="18" fill="rgba(255,255,255,0.18)"/>
+  <text x="72" y="279" fill="#ffffff" font-family="sans-serif" font-size="15" font-weight="700">LearnSphere</text>
+</svg>

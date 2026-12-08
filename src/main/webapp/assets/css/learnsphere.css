@@ -1,0 +1,373 @@
+:root,
+[data-bs-theme="light"] {
+    --ls-bg: #f8fafc;
+    --ls-surface: #ffffff;
+    --ls-surface-alt: #f1f5f9;
+    --ls-border: #e2e8f0;
+    --ls-text: #0f172a;
+    --ls-text-muted: #475569;
+    --ls-primary: #4f46e5;
+    --ls-primary-hover: #4338ca;
+    --ls-primary-btn: #4f46e5;
+    --ls-primary-soft: rgba(79, 70, 229, 0.1);
+    --ls-accent: #0d9488;
+    --ls-accent-soft: rgba(13, 148, 136, 0.12);
+    --ls-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --ls-shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.05);
+    --ls-hero-grad: radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.12), transparent 45%),
+                    radial-gradient(circle at 85% 10%, rgba(13, 148, 136, 0.12), transparent 40%),
+                    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    --bs-body-bg: var(--ls-surface);
+    --bs-body-color: var(--ls-text);
+    --bs-secondary-color: var(--ls-text-muted);
+    --bs-border-color: var(--ls-border);
+}
+
+[data-bs-theme="dark"] {
+    --ls-bg: #0b1120;
+    --ls-surface: #111827;
+    --ls-surface-alt: #1e293b;
+    --ls-border: #334155;
+    --ls-text: #f1f5f9;
+    --ls-text-muted: #94a3b8;
+    --ls-primary: #818cf8;
+    --ls-primary-hover: #4338ca;
+    --ls-primary-btn: #4f46e5;
+    --ls-primary-soft: rgba(129, 140, 248, 0.18);
+    --ls-accent: #2dd4bf;
+    --ls-accent-soft: rgba(45, 212, 191, 0.16);
+    --ls-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --ls-shadow-md: 0 14px 30px -8px rgba(0, 0, 0, 0.55);
+    --ls-hero-grad: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.22), transparent 45%),
+                    radial-gradient(circle at 85% 10%, rgba(20, 184, 166, 0.16), transparent 40%),
+                    linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+    --bs-body-bg: var(--ls-surface);
+    --bs-body-color: var(--ls-text);
+    --bs-secondary-color: var(--ls-text-muted);
+    --bs-border-color: var(--ls-border);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--ls-bg);
+    color: var(--ls-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .ls-brand-text {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+}
+
+code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ls-primary);
+    outline-offset: 2px;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Dark Mode Contrast Overrides for Native Bootstrap Controls */
+[data-bs-theme="dark"] .text-primary {
+    color: var(--ls-primary) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #a5b4fc;
+    --bs-btn-border-color: #6366f1;
+    --bs-btn-hover-bg: #4f46e5;
+    --bs-btn-hover-border-color: #4f46e5;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-bg: #4338ca;
+    --bs-btn-active-border-color: #4338ca;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: #cbd5e1;
+    --bs-btn-border-color: #475569;
+    --bs-btn-hover-bg: #334155;
+    --bs-btn-hover-border-color: #64748b;
+    --bs-btn-hover-color: #f8fafc;
+}
+
+/* Navbar */
+.ls-navbar {
+    background-color: var(--ls-surface);
+    background-color: color-mix(in srgb, var(--ls-surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ls-border);
+}
+
+.ls-brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #4f46e5, #0d9488);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.ls-avatar-pill {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ls-primary-soft);
+    color: var(--ls-primary);
+    font-weight: 700;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ls-notif-dropdown {
+    width: min(320px, calc(100vw - 2rem));
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.ls-theme-btn {
+    background-color: var(--ls-surface);
+    color: var(--ls-text);
+    border: 1px solid var(--ls-border);
+}
+
+.ls-theme-btn:hover,
+.ls-theme-btn:focus {
+    background-color: var(--ls-surface-alt);
+    color: var(--ls-text);
+    border-color: var(--ls-primary);
+}
+
+/* Surfaces & Cards */
+.ls-surface {
+    background-color: var(--ls-surface);
+    border: 1px solid var(--ls-border);
+    border-radius: 14px;
+    box-shadow: var(--ls-shadow-sm);
+}
+
+.ls-course-card {
+    background-color: var(--ls-surface);
+    border: 1px solid var(--ls-border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: var(--ls-shadow-sm);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.ls-course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--ls-shadow-md);
+    border-color: var(--ls-primary);
+}
+
+.ls-course-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    background-color: var(--ls-surface-alt);
+}
+
+.ls-hero {
+    background: var(--ls-hero-grad);
+    border-bottom: 1px solid var(--ls-border);
+}
+
+.ls-stat-card {
+    background-color: var(--ls-surface);
+    border: 1px solid var(--ls-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    box-shadow: var(--ls-shadow-sm);
+}
+
+.ls-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Buttons & Badges */
+.btn-ls-primary {
+    background-color: var(--ls-primary-btn);
+    border-color: var(--ls-primary-btn);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-ls-primary:hover,
+.btn-ls-primary:focus {
+    background-color: var(--ls-primary-hover);
+    border-color: var(--ls-primary-hover);
+    color: #ffffff;
+}
+
+.badge-ls-soft {
+    background-color: var(--ls-primary-soft);
+    color: var(--ls-primary);
+    font-weight: 600;
+}
+
+.badge-ls-accent {
+    background-color: var(--ls-accent-soft);
+    color: var(--ls-accent);
+    font-weight: 600;
+}
+
+/* Dashboard Sidebar */
+.ls-dashboard-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 1.5rem;
+}
+
+.ls-dashboard-shell > * {
+    min-width: 0;
+}
+
+.ls-sidebar {
+    background-color: var(--ls-surface);
+    border: 1px solid var(--ls-border);
+    border-radius: 14px;
+    padding: 1rem;
+    height: fit-content;
+    position: sticky;
+    top: 5rem;
+}
+
+.ls-sidebar .nav-link {
+    color: var(--ls-text-muted);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ls-sidebar .nav-link:hover,
+.ls-sidebar .nav-link.active {
+    background-color: var(--ls-primary-soft);
+    color: var(--ls-primary);
+}
+
+/* Learning Player */
+.ls-player-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.5rem;
+}
+
+.ls-player-grid > * {
+    min-width: 0;
+}
+
+.ls-lesson-item {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--ls-text);
+    transition: background-color 0.15s ease;
+}
+
+.ls-lesson-item > span:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ls-lesson-item:hover {
+    background-color: var(--ls-surface-alt);
+}
+
+.ls-lesson-item.active {
+    background-color: var(--ls-primary-soft);
+    border-color: var(--ls-primary);
+    color: var(--ls-primary);
+    font-weight: 600;
+}
+
+/* Quiz Choice Cards */
+.ls-quiz-option {
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ls-quiz-option:hover {
+    background-color: var(--ls-surface-alt);
+    border-color: var(--ls-primary) !important;
+}
+
+.ls-quiz-option:has(input:checked) {
+    background-color: var(--ls-primary-soft);
+    border-color: var(--ls-primary) !important;
+}
+
+/* Skeleton Loader */
+.ls-skeleton {
+    background: linear-gradient(90deg, var(--ls-surface-alt) 25%, var(--ls-border) 50%, var(--ls-surface-alt) 75%);
+    background-size: 200% 100%;
+    animation: lsShimmer 1.3s infinite;
+    border-radius: 8px;
+}
+
+@keyframes lsShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.ls-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    border: 1px dashed var(--ls-border);
+    border-radius: 14px;
+    background-color: var(--ls-surface);
+}
+
+.ls-footer {
+    background-color: var(--ls-surface);
+    border-top: 1px solid var(--ls-border);
+}
+
+@media (max-width: 991.98px) {
+    .ls-dashboard-shell,
+    .ls-player-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ls-sidebar {
+        position: static;
+    }
+}

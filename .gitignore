@@ -1,0 +1,49 @@
+# Compiled Java & Maven build output
+target/
+*.war
+*.jar
+*.class
+*.ear
+hs_err_pid*
+jacoco.exec
+
+# Runtime & application logs
+logs/
+*.log
+
+# Environment variables, secrets & real local configs
+.env
+.env.*
+!.env.example
+*.local.properties
+config.local.properties
+
+# Uploaded assets & local database/container volumes
+uploads/
+mysql-data/
+
+# IDE & editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+nb-configuration.xml
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python helper caches
+__pycache__/
+*.py[cod]
+
+# Browser / manual verification scratch artifacts
+chrome-cdp-profile*/
+chrome-temp*/
+*cookie*.txt

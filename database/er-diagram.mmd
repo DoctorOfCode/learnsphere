@@ -1,0 +1,272 @@
+erDiagram
+    ROLES ||--o{ USERS : "assigned_to"
+    USERS ||--o{ COURSES : "instructs"
+    USERS ||--o{ ENROLLMENTS : "enrolls_in"
+    USERS ||--o{ QUIZ_ATTEMPTS : "takes"
+    USERS ||--o{ SUBMISSIONS : "submits"
+    USERS ||--o{ REVIEWS : "writes"
+    USERS ||--o{ WISHLIST : "saves"
+    USERS ||--o{ NOTIFICATIONS : "receives"
+    USERS ||--o{ DISCUSSIONS : "posts"
+    USERS ||--o{ REPLIES : "authors"
+    USERS ||--o{ CERTIFICATES : "earns"
+    USERS ||--o{ USER_BADGES : "unlocks"
+    USERS ||--o{ PASSWORD_RESETS : "requests"
+    USERS ||--o{ REMEMBER_TOKENS : "holds"
+    USERS ||--o{ STUDY_LOGS : "records"
+
+    CATEGORIES ||--o{ COURSES : "categorizes"
+
+    COURSES ||--o{ SECTIONS : "contains"
+    COURSES ||--o{ ENROLLMENTS : "has"
+    COURSES ||--o{ QUIZZES : "includes"
+    COURSES ||--o{ ASSIGNMENTS : "includes"
+    COURSES ||--o{ REVIEWS : "receives"
+    COURSES ||--o{ WISHLIST : "listed_in"
+    COURSES ||--o{ DISCUSSIONS : "hosts"
+    COURSES ||--o{ CERTIFICATES : "grants"
+    COURSES ||--o{ STUDY_LOGS : "tracked_for"
+
+    SECTIONS ||--o{ LESSONS : "organizes"
+
+    LESSONS ||--o{ LESSON_PROGRESS : "tracked_by"
+    LESSONS ||--o| QUIZZES : "links_to"
+
+    ENROLLMENTS ||--o{ LESSON_PROGRESS : "tracks"
+
+    QUIZZES ||--o{ QUESTIONS : "contains"
+    QUIZZES ||--o{ QUIZ_ATTEMPTS : "recorded_in"
+    QUESTIONS ||--o{ OPTIONS : "offers"
+
+    ASSIGNMENTS ||--o{ SUBMISSIONS : "collects"
+    DISCUSSIONS ||--o{ REPLIES : "has"
+    BADGES ||--o{ USER_BADGES : "awarded_as"
+
+    ROLES {
+        bigint id PK
+        varchar name UK
+        varchar description
+    }
+    USERS {
+        bigint id PK
+        bigint role_id FK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar avatar_url
+        text bio
+        varchar headline
+        int current_streak
+        int longest_streak
+        date last_study_date
+        boolean is_active
+        timestamp created_at
+    }
+    CATEGORIES {
+        bigint id PK
+        varchar name UK
+        varchar slug UK
+        varchar icon_class
+        varchar description
+    }
+    COURSES {
+        bigint id PK
+        bigint instructor_id FK
+        bigint category_id FK
+        varchar title
+        varchar slug UK
+        varchar subtitle
+        text description
+        text learning_outcomes
+        enum level
+        enum status
+        varchar thumbnail_url
+        int duration_minutes
+        decimal price
+        int max_seats
+        varchar language
+        timestamp created_at
+    }
+    SECTIONS {
+        bigint id PK
+        bigint course_id FK
+        varchar title
+        int sort_order
+    }
+    LESSONS {
+        bigint id PK
+        bigint section_id FK
+        varchar title
+        enum lesson_type
+        varchar video_url
+        mediumtext content_body
+        varchar resource_url
+        int duration_seconds
+        int sort_order
+        boolean is_preview
+    }
+    ENROLLMENTS {
+        bigint id PK
+        bigint student_id FK
+        bigint course_id FK
+        enum status
+        decimal progress_percent
+        bigint last_lesson_id FK
+        timestamp enrolled_at
+        timestamp completed_at
+    }
+    LESSON_PROGRESS {
+        bigint id PK
+        bigint enrollment_id FK
+        bigint lesson_id FK
+        boolean is_completed
+        int last_position_seconds
+        int time_spent_seconds
+        timestamp completed_at
+        timestamp last_accessed_at
+    }
+    QUIZZES {
+        bigint id PK
+        bigint course_id FK
+        bigint lesson_id FK
+        varchar title
+        text description
+        int time_limit_minutes
+        int passing_score_percent
+        int max_attempts
+        enum grading_mode
+    }
+    QUESTIONS {
+        bigint id PK
+        bigint quiz_id FK
+        text question_text
+        int points
+        int sort_order
+        text explanation
+    }
+    OPTIONS {
+        bigint id PK
+        bigint question_id FK
+        varchar option_text
+        boolean is_correct
+        int sort_order
+    }
+    QUIZ_ATTEMPTS {
+        bigint id PK
+        bigint quiz_id FK
+        bigint student_id FK
+        decimal score_points
+        decimal total_points
+        decimal percentage
+        boolean passed
+        text answers_json
+        timestamp submitted_at
+    }
+    ASSIGNMENTS {
+        bigint id PK
+        bigint course_id FK
+        varchar title
+        text instructions
+        int max_points
+        timestamp due_at
+    }
+    SUBMISSIONS {
+        bigint id PK
+        bigint assignment_id FK
+        bigint student_id FK
+        text submission_text
+        varchar attachment_url
+        int score
+        text feedback
+        enum status
+        bigint graded_by FK
+        timestamp submitted_at
+        timestamp graded_at
+    }
+    REVIEWS {
+        bigint id PK
+        bigint course_id FK
+        bigint student_id FK
+        tinyint rating
+        varchar title
+        text comment
+        timestamp created_at
+    }
+    WISHLIST {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        timestamp created_at
+    }
+    NOTIFICATIONS {
+        bigint id PK
+        bigint user_id FK
+        varchar title
+        text message
+        enum type
+        varchar target_url
+        boolean is_read
+        timestamp created_at
+    }
+    DISCUSSIONS {
+        bigint id PK
+        bigint course_id FK
+        bigint author_id FK
+        varchar title
+        text body
+        boolean is_resolved
+        boolean is_pinned
+        timestamp created_at
+    }
+    REPLIES {
+        bigint id PK
+        bigint discussion_id FK
+        bigint author_id FK
+        text body
+        boolean is_accepted
+        timestamp created_at
+    }
+    CERTIFICATES {
+        bigint id PK
+        bigint student_id FK
+        bigint course_id FK
+        varchar certificate_code UK
+        timestamp issued_at
+    }
+    BADGES {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar description
+        varchar icon_class
+        varchar criteria_type
+        int criteria_threshold
+    }
+    USER_BADGES {
+        bigint id PK
+        bigint user_id FK
+        bigint badge_id FK
+        timestamp awarded_at
+    }
+    PASSWORD_RESETS {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash UK
+        timestamp expires_at
+        boolean is_used
+        timestamp created_at
+    }
+    REMEMBER_TOKENS {
+        bigint id PK
+        bigint user_id FK
+        varchar selector UK
+        varchar validator_hash
+        timestamp expires_at
+    }
+    STUDY_LOGS {
+        bigint id PK
+        bigint user_id FK
+        bigint course_id FK
+        date study_date
+        int minutes_studied
+    }
