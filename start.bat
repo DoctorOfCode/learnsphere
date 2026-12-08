@@ -208,12 +208,20 @@ if not errorlevel 1 goto :mysql_running
 
 echo [INFO] Port 3306 is closed. Attempting to start MySQL80 service...
 net start MySQL80 >nul 2>&1
-if errorlevel 1 (
-    echo [ERROR] MySQL is not running on port 3306 ^(and starting MySQL80 requires Administrator privileges^).
-    echo         Start MySQL80 from Services ^(or an Admin terminal: net start MySQL80^), then re-run start.bat.
-    exit /b 1
-)
-powershell -NoProfile -Command "Start-Sleep -Seconds 3" >nul 2>&1
+if not errorlevel 1 goto :mysql_wait
+
+echo [INFO] Requesting administrator permission via Windows UAC to start MySQL80...
+powershell -NoProfile -Command "try { Start-Process -FilePath 'net' -ArgumentList 'start','MySQL80' -Verb RunAs -WindowStyle Hidden -Wait; exit 0 } catch { exit 1 }" >nul 2>&1
+if errorlevel 1 goto :mysql_uac_fail
+
+:mysql_wait
+powershell -NoProfile -Command "$deadline = (Get-Date).AddSeconds(15); while ((Get-Date) -lt $deadline) { $c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 3306); $c.Close(); exit 0 } catch {}; Start-Sleep -Seconds 1 }; exit 1" >nul 2>&1
+if not errorlevel 1 goto :mysql_running
+
+:mysql_uac_fail
+echo [ERROR] MySQL is not running on port 3306.
+echo         Please approve the UAC prompt or start MySQL80 from Services ^(services.msc^), then re-run start.bat.
+exit /b 1
 
 :mysql_running
 set "MYSQL_EXE="
@@ -227,7 +235,8 @@ if not defined MYSQL_EXE (
 )
 
 set "MYSQL_PWD=%DB_PASSWORD%"
-for /f "usebackq delims=" %%C in (`"%MYSQL_EXE%" --protocol=tcp -u "%DB_USER%" -N -s -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='learnsphere' AND table_name='users';" 2^>nul`) do set "TBL_COUNT=%%C"
+set "TBL_COUNT="
+for /f "usebackq delims=" %%C in (`powershell -NoProfile -Command "& $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER -N -s -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=''learnsphere'' AND table_name=''users'';' 2>$null"`) do set "TBL_COUNT=%%C"
 if "%TBL_COUNT%"=="" (
     echo [WARN] Could not query MySQL as '%DB_USER%'. Check DB_USER / DB_PASSWORD in .env if login fails.
     set "MYSQL_PWD="
@@ -235,7 +244,7 @@ if "%TBL_COUNT%"=="" (
 )
 if "%TBL_COUNT%"=="0" (
     echo [INFO] Initializing learnsphere database schema...
-    "%MYSQL_EXE%" --protocol=tcp -u "%DB_USER%" < "database\schema.sql"
+    "%MYSQL_EXE%" --protocol=tcp --default-character-set=utf8mb4 -u "%DB_USER%" < "database\schema.sql"
     if errorlevel 1 (
         echo [ERROR] Failed importing database\schema.sql.
         set "MYSQL_PWD="
@@ -243,7 +252,7 @@ if "%TBL_COUNT%"=="0" (
     )
     if /I "%APP_ENV%"=="development" (
         echo [INFO] Loading development sample data ^(database\seed.sql^)...
-        "%MYSQL_EXE%" --protocol=tcp -u "%DB_USER%" learnsphere < "database\seed.sql"
+        "%MYSQL_EXE%" --protocol=tcp --default-character-set=utf8mb4 -u "%DB_USER%" learnsphere < "database\seed.sql"
     )
 )
 set "MYSQL_PWD="
