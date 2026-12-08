@@ -7,6 +7,10 @@ import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,14 +29,20 @@ public class AppContextListener implements ServletContextListener {
         LOG.info("Starting LearnSphere application initialization...");
 
         AppConfig config = new AppConfig();
-        DataSourceProvider.initialize(config);
+        try {
+            DataSourceProvider.initialize(config);
 
-        ServiceRegistry registry = new ServiceRegistry(config);
-        registry.getNotificationDispatcher().start();
-        registry.getMaintenanceScheduler().start();
+            ServiceRegistry registry = new ServiceRegistry(config);
+            registry.getNotificationDispatcher().start();
+            registry.getMaintenanceScheduler().start();
 
-        ctx.setAttribute(ServiceRegistry.CONTEXT_ATTR, registry);
-        LOG.info("LearnSphere initialization completed successfully.");
+            ctx.setAttribute(ServiceRegistry.CONTEXT_ATTR, registry);
+            LOG.info("LearnSphere initialization completed successfully.");
+        } catch (RuntimeException ex) {
+            DataSourceProvider.shutdown();
+            cleanupJdbcDrivers();
+            throw ex;
+        }
     }
 
     @Override
@@ -45,6 +55,27 @@ public class AppContextListener implements ServletContextListener {
             registry.getCacheManager().clearAll();
         }
         DataSourceProvider.shutdown();
+        cleanupJdbcDrivers();
         LOG.info("LearnSphere shutdown completed.");
+    }
+
+    private static void cleanupJdbcDrivers() {
+        ClassLoader webappLoader = AppContextListener.class.getClassLoader();
+        Enumeration<Driver> drivers = DriverManager.getDrivers();
+        while (drivers.hasMoreElements()) {
+            Driver driver = drivers.nextElement();
+            if (driver.getClass().getClassLoader() == webappLoader) {
+                try {
+                    DriverManager.deregisterDriver(driver);
+                } catch (SQLException ex) {
+                    LOG.warn("Failed to deregister JDBC driver {}", driver.getClass().getName(), ex);
+                }
+            }
+        }
+        try {
+            com.mysql.cj.jdbc.AbandonedConnectionCleanupThread.checkedShutdown();
+        } catch (Throwable ignored) {
+            // Ignored outside runtime environments where MySQL driver cleanup thread is inactive.
+        }
     }
 }

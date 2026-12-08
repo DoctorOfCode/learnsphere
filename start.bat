@@ -66,18 +66,19 @@ if errorlevel 1 goto :fail
 call :detect_tomcat
 if errorlevel 1 goto :fail
 
+call :detect_tomcat_port
+
 echo [OK] JDK:    %JAVA_HOME%
 echo [OK] Maven:  %MVN_CMD%
-echo [OK] Tomcat: %CATALINA_HOME%
+echo [OK] Tomcat: %CATALINA_HOME% ^(HTTP port %TOMCAT_PORT%^)
 echo.
 
 call :ensure_env_local
 if errorlevel 1 goto :fail
 
 call :load_env_file
-if "%APP_BASE_URL%"=="" set "APP_BASE_URL=http://localhost:8080/learnsphere"
-if "%APP_BASE_URL%"=="http://localhost:8080" set "APP_BASE_URL=http://localhost:8080/learnsphere"
 if "%APP_ENV%"=="" set "APP_ENV=development"
+set "APP_BASE_URL=http://localhost:%TOMCAT_PORT%/learnsphere"
 
 call :check_mysql
 if errorlevel 1 goto :fail
@@ -94,11 +95,11 @@ if not exist "target\learnsphere.war" (
     goto :fail
 )
 
-call :check_port_8080
-if "%PORT_8080_OPEN%"=="1" (
-    echo [INFO] Tomcat already listening on port 8080. Stopping gracefully before redeploy...
+call :check_port %TOMCAT_PORT%
+if "%PORT_OPEN%"=="1" (
+    echo [INFO] Tomcat already listening on port %TOMCAT_PORT%. Stopping gracefully before redeploy...
     call "%CATALINA_HOME%\bin\shutdown.bat" >nul 2>&1
-    powershell -NoProfile -Command "Start-Sleep -Seconds 3" >nul 2>&1
+    powershell -NoProfile -Command "$deadline = (Get-Date).AddSeconds(15); while ((Get-Date) -lt $deadline) { $c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', %TOMCAT_PORT%); $c.Close(); Start-Sleep -Seconds 1 } catch { exit 0 } }" >nul 2>&1
 )
 
 if exist "%CATALINA_HOME%\webapps\learnsphere" rmdir /s /q "%CATALINA_HOME%\webapps\learnsphere"
@@ -108,27 +109,27 @@ if errorlevel 1 (
     goto :fail
 )
 
-echo [INFO] Starting Apache Tomcat 10.1 with .env settings...
+echo [INFO] Starting Apache Tomcat 10.1 on port %TOMCAT_PORT%...
 call "%CATALINA_HOME%\bin\startup.bat"
 if errorlevel 1 (
     echo [ERROR] Failed to launch Tomcat startup.bat.
     goto :fail
 )
 
-set "TARGET_URL=http://localhost:8080/learnsphere/"
+set "TARGET_URL=http://localhost:%TOMCAT_PORT%/learnsphere/"
 call :wait_http "%TARGET_URL%"
 echo.
 if "%READY%"=="1" (
-    echo [OK] LearnSphere is live at http://localhost:8080/learnsphere
+    echo [OK] LearnSphere is live at http://localhost:%TOMCAT_PORT%/learnsphere
     echo      Demo login ^(when APP_ENV=development^):
     echo        Admin:      admin@learnsphere.dev / LearnSphere@2026
     echo        Instructor: marcus@learnsphere.dev / LearnSphere@2026
     echo        Student:    alex@learnsphere.dev   / LearnSphere@2026
     echo      Use stop.bat to stop Tomcat cleanly.
-    start "" "http://localhost:8080/learnsphere"
+    start "" "http://localhost:%TOMCAT_PORT%/learnsphere"
 ) else (
-    echo [WARN] Tomcat started, but /learnsphere is still initializing.
-    echo        Inspect %CATALINA_HOME%\logs\catalina*.log or %CATALINA_HOME%\logs\learnsphere.log.
+    echo [WARN] Tomcat started, but /learnsphere did not respond within 90s on port %TOMCAT_PORT%.
+    echo        Inspect %CATALINA_HOME%\logs\catalina*.log or %CATALINA_HOME%\logs\localhost*.log.
 )
 echo.
 endlocal
@@ -141,7 +142,7 @@ if not exist ".env.example" (
     exit /b 1
 )
 echo [INFO] Creating local .env from .env.example with generated passwords...
-powershell -NoProfile -Command "$c = Get-Content -Raw '.env.example'; $c = $c.Replace('replace_with_strong_db_password', [guid]::NewGuid().ToString('N')); $c = $c.Replace('replace_with_strong_root_password', [guid]::NewGuid().ToString('N')); [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), $c)"
+powershell -NoProfile -Command "$c = Get-Content -Raw '.env.example'; $c = $c.Replace('replace_with_strong_db_password', [guid]::NewGuid().ToString('N')); $c = $c.Replace('replace_with_strong_root_password', [guid]::NewGuid().ToString('N')); [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), $c, [System.Text.UTF8Encoding]::new($false))"
 if errorlevel 1 (
     echo [ERROR] Failed to initialize .env file.
     exit /b 1
@@ -159,13 +160,19 @@ if not exist ".env" (
 powershell -NoProfile -Command "$raw = Get-Content -Raw '.env'; if ($raw -match '(?m)^DB_PASSWORD=\s*(?:replace_with_strong_db_password)?\s*$') { exit 10 } else { exit 0 }"
 if errorlevel 10 (
     echo [SETUP] Local MySQL credentials are needed once to save in gitignored .env:
-    set /p "INPUT_DB_USER=        MySQL username [default: root]: "
-    if "%INPUT_DB_USER%"=="" set "INPUT_DB_USER=root"
-    for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$s = Read-Host '        MySQL password (hidden)' -AsSecureString; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { [Runtime.InteropServices.Marshal]::PtrToStringAuto($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }"`) do set "INPUT_DB_PASS=%%P"
-    powershell -NoProfile -Command "$lines = Get-Content '.env'; $u = $env:INPUT_DB_USER; $p = $env:INPUT_DB_PASS; $out = foreach ($l in $lines) { if ($l -match '^DB_USER=') { 'DB_USER=' + $u } elseif ($l -match '^DB_PASSWORD=') { 'DB_PASSWORD=' + $p } elseif ($l -match '^APP_BASE_URL=') { 'APP_BASE_URL=http://localhost:8080/learnsphere' } else { $l } }; [System.IO.File]::WriteAllLines((Join-Path (Get-Location) '.env'), $out, [System.Text.UTF8Encoding]::new($false))"
-    set "INPUT_DB_PASS="
-    set "INPUT_DB_USER="
+    call :prompt_mysql_creds
 )
+exit /b 0
+
+:prompt_mysql_creds
+set "INPUT_DB_USER="
+set "INPUT_DB_PASS="
+set /p "INPUT_DB_USER=        MySQL username [default: root]: "
+if "%INPUT_DB_USER%"=="" set "INPUT_DB_USER=root"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$s = Read-Host '        MySQL password (hidden)' -AsSecureString; $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { [Runtime.InteropServices.Marshal]::PtrToStringAuto($b) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }"`) do set "INPUT_DB_PASS=%%P"
+powershell -NoProfile -Command "$lines = Get-Content '.env'; $u = $env:INPUT_DB_USER; $p = $env:INPUT_DB_PASS; $port = $env:TOMCAT_PORT; if (-not $port) { $port = '8080' }; $out = foreach ($l in $lines) { if ($l -match '^DB_USER=') { 'DB_USER=' + $u } elseif ($l -match '^DB_PASSWORD=') { 'DB_PASSWORD=' + $p } elseif ($l -match '^APP_BASE_URL=') { 'APP_BASE_URL=http://localhost:' + $port + '/learnsphere' } else { $l } }; [System.IO.File]::WriteAllLines((Join-Path (Get-Location) '.env'), $out, [System.Text.UTF8Encoding]::new($false))"
+set "INPUT_DB_PASS="
+set "INPUT_DB_USER="
 exit /b 0
 
 :load_env_file
@@ -202,6 +209,11 @@ if not exist "%CATALINA_HOME%\bin\catalina.bat" (
 )
 exit /b 0
 
+:detect_tomcat_port
+set "TOMCAT_PORT=8080"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "try { [xml]$x = Get-Content -Raw (Join-Path $env:CATALINA_HOME 'conf\server.xml'); $c = $x.Server.Service.Connector | Where-Object { $_.protocol -like 'HTTP/*' -and $_.SSLEnabled -ne 'true' } | Select-Object -First 1; if ($c -and $c.port) { $c.port } else { '8080' } } catch { '8080' }"`) do set "TOMCAT_PORT=%%P"
+exit /b 0
+
 :check_mysql
 powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 3306); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
 if not errorlevel 1 goto :mysql_running
@@ -234,17 +246,30 @@ if not defined MYSQL_EXE (
     exit /b 0
 )
 
+:mysql_verify_loop
 set "MYSQL_PWD=%DB_PASSWORD%"
 set "TBL_COUNT="
-for /f "usebackq delims=" %%C in (`powershell -NoProfile -Command "& $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER -N -s -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=''learnsphere'' AND table_name=''users'';' 2>$null"`) do set "TBL_COUNT=%%C"
-if "%TBL_COUNT%"=="" (
-    echo [WARN] Could not query MySQL as '%DB_USER%'. Check DB_USER / DB_PASSWORD in .env if login fails.
+for /f "usebackq delims=" %%C in (`powershell -NoProfile -Command "$out = & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER -N -s -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=''learnsphere'' AND table_name=''users'';' 2>&1; if ($LASTEXITCODE -ne 0) { 'ERR:' + ($out -join ' ') } else { ($out -join '').Trim() }"`) do set "TBL_COUNT=%%C"
+if "%TBL_COUNT:~0,4%"=="ERR:" (
+    echo.
+    echo [ERROR] MySQL authentication failed for '%DB_USER%': %TBL_COUNT:~4%
     set "MYSQL_PWD="
-    exit /b 0
+    set "RETRY_DB="
+    set /p "RETRY_DB=        Update MySQL credentials in .env and retry now? [Y/n]: "
+    if /I "%RETRY_DB%"=="n" exit /b 1
+    call :prompt_mysql_creds
+    call :load_env_file
+    set "APP_BASE_URL=http://localhost:%TOMCAT_PORT%/learnsphere"
+    goto :mysql_verify_loop
+)
+if "%TBL_COUNT%"=="" (
+    echo [ERROR] Could not verify MySQL connection for user '%DB_USER%'.
+    set "MYSQL_PWD="
+    exit /b 1
 )
 if "%TBL_COUNT%"=="0" (
     echo [INFO] Initializing learnsphere database schema...
-    "%MYSQL_EXE%" --protocol=tcp --default-character-set=utf8mb4 -u "%DB_USER%" < "database\schema.sql"
+    powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\schema.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER; exit $LASTEXITCODE"
     if errorlevel 1 (
         echo [ERROR] Failed importing database\schema.sql.
         set "MYSQL_PWD="
@@ -252,16 +277,22 @@ if "%TBL_COUNT%"=="0" (
     )
     if /I "%APP_ENV%"=="development" (
         echo [INFO] Loading development sample data ^(database\seed.sql^)...
-        "%MYSQL_EXE%" --protocol=tcp --default-character-set=utf8mb4 -u "%DB_USER%" learnsphere < "database\seed.sql"
+        powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\seed.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER learnsphere; exit $LASTEXITCODE"
+        if errorlevel 1 (
+            echo [ERROR] Failed importing database\seed.sql.
+            set "MYSQL_PWD="
+            exit /b 1
+        )
     )
 )
+echo [OK] MySQL connected ^(user '%DB_USER%', learnsphere schema ready^).
 set "MYSQL_PWD="
 exit /b 0
 
-:check_port_8080
-set "PORT_8080_OPEN=0"
-powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 8080); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
-if not errorlevel 1 set "PORT_8080_OPEN=1"
+:check_port
+set "PORT_OPEN=0"
+powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', %~1); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
+if not errorlevel 1 set "PORT_OPEN=1"
 exit /b 0
 
 :wait_http

@@ -39,22 +39,25 @@ if errorlevel 1 (
 echo [OK] Docker containers and MySQL data volume removed.
 
 :stop_local_check
-powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 8080); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
+call :detect_tomcat
+if not defined CATALINA_HOME goto :done
+call :detect_tomcat_port
+powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', %TOMCAT_PORT%); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 goto :done
 
 :stop_local
-for /f "usebackq delims=" %%T in (`powershell -NoProfile -Command "$pats = @($env:CATALINA_HOME, (Join-Path $env:USERPROFILE 'apache-tomcat-10*'), 'C:\apache-tomcat-10*', 'C:\tomcat-10*', 'C:\Program Files\Apache Software Foundation\Tomcat 10*'); foreach ($p in $pats) { if (-not $p) { continue }; foreach ($dir in (Get-Item $p -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) { if (Test-Path (Join-Path $dir.FullName 'bin\shutdown.bat')) { $dir.FullName; exit 0 } } }; exit 1"`) do set "CATALINA_HOME=%%T"
-
+call :detect_tomcat
 if not defined CATALINA_HOME (
     echo [WARN] Neither running Docker daemon nor Apache Tomcat 10.1 installation found.
     goto :done
 )
+call :detect_tomcat_port
 
-powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', 8080); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', %TOMCAT_PORT%); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
-    echo [INFO] Local Tomcat on port 8080 is already stopped.
+    echo [INFO] Local Tomcat on port %TOMCAT_PORT% is already stopped.
 ) else (
-    echo [INFO] Stopping local Apache Tomcat 10.1 ^(%CATALINA_HOME%^)...
+    echo [INFO] Stopping local Apache Tomcat 10.1 on port %TOMCAT_PORT% ^(%CATALINA_HOME%^)...
     call "%CATALINA_HOME%\bin\shutdown.bat"
     powershell -NoProfile -Command "Start-Sleep -Seconds 2" >nul 2>&1
     echo [OK] Local Tomcat shutdown requested.
@@ -65,6 +68,17 @@ if /I "%~1"=="--clean" (
     if exist "%CATALINA_HOME%\webapps\learnsphere" rmdir /s /q "%CATALINA_HOME%\webapps\learnsphere"
     echo [OK] Removed deployed learnsphere WAR from local Tomcat webapps.
 )
+goto :done
+
+:detect_tomcat
+set "CATALINA_HOME="
+for /f "usebackq delims=" %%T in (`powershell -NoProfile -Command "$pats = @($env:CATALINA_HOME, (Join-Path $env:USERPROFILE 'apache-tomcat-10*'), 'C:\apache-tomcat-10*', 'C:\tomcat-10*', 'C:\Program Files\Apache Software Foundation\Tomcat 10*'); foreach ($p in $pats) { if (-not $p) { continue }; foreach ($dir in (Get-Item $p -ErrorAction SilentlyContinue | Sort-Object Name -Descending)) { if (Test-Path (Join-Path $dir.FullName 'bin\catalina.bat')) { $dir.FullName; exit 0 } } }; exit 1"`) do set "CATALINA_HOME=%%T"
+exit /b 0
+
+:detect_tomcat_port
+set "TOMCAT_PORT=8080"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "try { [xml]$x = Get-Content -Raw (Join-Path $env:CATALINA_HOME 'conf\server.xml'); $c = $x.Server.Service.Connector | Where-Object { $_.protocol -like 'HTTP/*' -and $_.SSLEnabled -ne 'true' } | Select-Object -First 1; if ($c -and $c.port) { $c.port } else { '8080' } } catch { '8080' }"`) do set "TOMCAT_PORT=%%P"
+exit /b 0
 
 :done
 echo.

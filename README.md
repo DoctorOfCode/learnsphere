@@ -198,7 +198,8 @@ erDiagram
 
 ```powershell
 # Uses Docker Compose when running; otherwise auto-detects JDK 17/21, Maven, MySQL 8,
-# and Tomcat 10.1, imports schema/seed if needed, deploys learnersphere.war, and opens browser
+# and Tomcat 10.1 (reading its HTTP port from conf/server.xml, e.g. 8080 or 8085),
+# imports schema/seed if needed, deploys learnersphere.war, and opens the browser
 start.bat
 
 # Force local native Tomcat 10.1 + MySQL 8 mode directly
