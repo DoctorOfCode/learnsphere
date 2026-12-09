@@ -20,7 +20,7 @@
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input id="catalogSearchInput" name="q" type="search" class="form-control"
-                           placeholder="Java, Docker, SQL, Figma..." value="<c:out value='${q}'/>">
+                           placeholder="Search courses, skills, or instructors..." value="<c:out value='${q}'/>">
                 </div>
             </div>
             <div class="col-6 col-md-3">

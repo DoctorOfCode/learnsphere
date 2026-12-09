@@ -347,7 +347,7 @@ learnsphere/
 │   │   │   ├── service/        # Domain services, strategies, caches & schedulers
 │   │   │   └── util/           # jBCrypt, CSRF, CSV, HTML/XSS, LRU cache, PDF, RateLimiter, YouTube
 │   │   ├── resources/          # config.properties, logback.xml
-│   │   └── webapp/             # WEB-INF/web.xml, 24 JSPs, CSS, JS, 8 SVG thumbnails
+│   │   └── webapp/             # WEB-INF/web.xml, 24 JSPs, CSS, JS, brand logo & 8 SVG thumbnails
 │   └── test/java/com/learnsphere/
 │       ├── controller/         # SecurityHardeningTest
 │       ├── dao/                # H2DatabaseSupport & 4 Jdbc*DAOTest classes

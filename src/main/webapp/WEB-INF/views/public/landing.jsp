@@ -7,12 +7,12 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
                 <span class="badge badge-ls-accent rounded-pill px-3 py-2 mb-3">
-                    <i class="bi bi-lightning-charge-fill me-1"></i> Java 17 · JDBC · Open-Source Learning Platform
+                    <i class="bi bi-mortarboard-fill me-1" aria-hidden="true"></i> Industry-Guided Curricula · Learn Without Limits
                 </span>
-                <h1 class="display-5 fw-bold mb-3">Build production skills with structured courses, quizzes, and verified certificates.</h1>
+                <h1 class="display-5 fw-bold mb-3">Master in-demand skills with structured courses, assessments, and verified certificates.</h1>
                 <p class="lead text-muted mb-4">
-                    LearnSphere combines curated engineering &amp; design tracks, real-time progress tracking,
-                    hands-on assignments, and streak-based momentum in one fast, distraction-free workspace.
+                    LearnSphere brings together practitioner-led curricula, interactive video modules,
+                    timed evaluations, and measurable study progress in a focused academic workspace.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="${pageContext.request.contextPath}/catalog" class="btn btn-ls-primary btn-lg px-4">
@@ -36,7 +36,7 @@
                 <div class="ls-surface p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <span class="fw-bold">Platform Highlights</span>
-                        <span class="badge text-bg-success">Live</span>
+                        <span class="badge text-bg-success">Open Enrollment</span>
                     </div>
                     <div class="row g-3">
                         <div class="col-6">

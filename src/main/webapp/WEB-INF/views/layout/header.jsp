@@ -7,7 +7,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<c:out value='${csrfToken}'/>">
-    <title><c:out value="${pageTitle != null ? pageTitle : 'LearnSphere — Learning Management System'}"/></title>
+    <title><c:out value="${pageTitle != null ? pageTitle : 'LearnSphere — Learn Without Limits'}"/></title>
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/assets/images/brand/learnsphere-mark.png">
+    <link rel="apple-touch-icon" href="${pageContext.request.contextPath}/assets/images/brand/learnsphere-mark.png">
     <script>
         (function () {
             var t = localStorage.getItem('ls-theme') || 'light';
@@ -27,9 +29,13 @@
 
 <nav class="navbar navbar-expand-lg sticky-top ls-navbar" aria-label="Primary navigation">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold ls-brand-text" href="${pageContext.request.contextPath}/">
-            <span class="ls-brand-mark" aria-hidden="true">LS</span>
-            <span>LearnSphere</span>
+        <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-1" href="${pageContext.request.contextPath}/">
+            <img src="${pageContext.request.contextPath}/assets/images/brand/learnsphere-mark.png"
+                 alt="LearnSphere" width="38" height="38" class="ls-brand-icon">
+            <span class="ls-brand-lockup">
+                <span class="ls-brand-wordmark"><span class="ls-brand-learn">Learn</span><span class="ls-brand-sphere">Sphere</span></span>
+                <span class="ls-brand-motto">Learn Without Limits</span>
+            </span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"

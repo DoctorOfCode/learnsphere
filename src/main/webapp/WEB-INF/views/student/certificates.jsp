@@ -9,13 +9,13 @@
 
         <div>
             <h1 class="h3 fw-bold mb-1">My Certificates</h1>
-            <p class="text-muted small mb-4">Download verifiable OpenPDF completion credentials or verify any certificate ID.</p>
+            <p class="text-muted small mb-4">Download official PDF completion credentials or verify any issued certificate ID.</p>
 
             <form method="get" action="${pageContext.request.contextPath}/certificates/verify" class="ls-surface p-3 mb-4 d-flex gap-2 flex-wrap align-items-center">
                 <label for="verifyCertCode" class="visually-hidden">Certificate verification code</label>
                 <input id="verifyCertCode" name="code" type="text" class="form-control form-control-sm"
                        style="flex: 1 1 220px; max-width: 340px;"
-                       placeholder="Verify certificate code (e.g. LS-2026-JAVA17-0001)" value="<c:out value='${verifyCode}'/>">
+                       placeholder="Verify certificate code (e.g. LS-2026-0001)" value="<c:out value='${verifyCode}'/>">
                 <button type="submit" class="btn btn-sm btn-outline-primary">Verify Credential</button>
             </form>
 

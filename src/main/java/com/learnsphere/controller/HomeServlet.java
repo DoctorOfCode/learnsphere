@@ -25,7 +25,7 @@ public class HomeServlet extends BaseServlet {
 
         req.setAttribute("categories", categories);
         req.setAttribute("featuredCourses", featuredCourses);
-        req.setAttribute("pageTitle", "LearnSphere — Master Modern Engineering & Design");
+        req.setAttribute("pageTitle", "LearnSphere — Learn Without Limits");
         render(req, resp, "public/landing.jsp");
     }
 }

@@ -62,7 +62,7 @@ public final class PdfCertificateUtil {
             Font courseFont = new Font(Font.HELVETICA, 20, Font.BOLD, new Color(13, 148, 136));
             Font metaFont = new Font(Font.HELVETICA, 11, Font.NORMAL, new Color(71, 85, 105));
 
-            Paragraph brand = new Paragraph("LEARNSPHERE ACADEMY", brandFont);
+            Paragraph brand = new Paragraph("LEARNSPHERE · LEARN WITHOUT LIMITS", brandFont);
             brand.setAlignment(Element.ALIGN_CENTER);
             brand.setSpacingAfter(14f);
             document.add(brand);
