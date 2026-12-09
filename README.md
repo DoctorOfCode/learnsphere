@@ -1,7 +1,13 @@
+<div align="center">
+
+<img src="docs/assets/learnsphere-banner.png" alt="LearnSphere — Learn Without Limits" width="720">
+
 # LearnSphere — Open-Source Learning Management System
 
-> **Structured Curricula, Timed Assessments, Automated Certificates & Role-Tailored Analytics.**
->
+**Structured Curricula, Timed Assessments, Automated Certificates & Role-Tailored Analytics.**
+
+</div>
+
 > A full-stack Java 17 web platform engineered with **Jakarta Servlet 6**, **JSP 3.1 / JSTL 3.0**, **raw JDBC + HikariCP**, **MySQL 8**, and a light/dark **Bootstrap 5.3** workspace — built cleanly without heavy ORM or framework abstractions.
 
 [![Java](https://img.shields.io/badge/Java-17%20|%2021%20LTS-4f46e5?style=flat-square&logo=openjdk&logoColor=white)](https://adoptium.net/)
@@ -329,6 +335,7 @@ learnsphere/
 ├── docker/
 │   └── mysql-init-dev.sh       # Conditional seed initializer (APP_ENV=development|dev)
 ├── docs/
+│   ├── assets/learnsphere-banner.png  # README hero banner
 │   ├── architecture.md         # Filter chain, layering & concurrency design
 │   ├── er-diagram.md           # Domain clusters & 3NF normalization notes
 │   └── test-plan.md            # Executed tests & manual E2E verification checklist
