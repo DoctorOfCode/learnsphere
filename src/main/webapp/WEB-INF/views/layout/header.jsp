@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/learnsphere.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/learnsphere.css?v=2" rel="stylesheet">
 </head>
 <body data-context-path="${pageContext.request.contextPath}">
 
@@ -29,10 +29,10 @@
 
 <nav class="navbar navbar-expand-lg sticky-top ls-navbar" aria-label="Primary navigation">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-1" href="${pageContext.request.contextPath}/">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none py-1 me-3" href="${pageContext.request.contextPath}/">
             <img src="${pageContext.request.contextPath}/assets/images/brand/learnsphere-mark.png"
-                 alt="LearnSphere" width="38" height="38" class="ls-brand-icon">
-            <span class="ls-brand-lockup">
+                 alt="LearnSphere" width="40" height="40" class="ls-brand-icon">
+            <span class="ls-brand-lockup d-flex flex-column">
                 <span class="ls-brand-wordmark"><span class="ls-brand-learn">Learn</span><span class="ls-brand-sphere">Sphere</span></span>
                 <span class="ls-brand-motto">Learn Without Limits</span>
             </span>
