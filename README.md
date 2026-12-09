@@ -327,7 +327,9 @@ learnsphere/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/         # bug_report.md, feature_request.md
 │   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/ci.yml        # GitHub Actions JDK 17 Maven build, test & JaCoCo workflow
+│   └── workflows/
+│       ├── ci.yml              # GitHub Actions JDK 17 Maven build, test & JaCoCo workflow
+│       └── release.yml         # Tag-triggered GitHub Release WAR & GHCR image publisher
 ├── database/
 │   ├── schema.sql              # 25 normalized 3NF MySQL 8 tables & constraints
 │   ├── seed.sql                # Development sample courses, quizzes & demo accounts
