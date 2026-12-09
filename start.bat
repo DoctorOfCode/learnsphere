@@ -137,10 +137,7 @@ exit /b 0
 
 :ensure_env_docker
 if exist ".env" exit /b 0
-if not exist ".env.example" (
-    echo [ERROR] Neither .env nor .env.example was found in %CD%.
-    exit /b 1
-)
+if not exist ".env.example" goto :missing_env_example
 echo [INFO] Creating local .env from .env.example with generated passwords...
 powershell -NoProfile -Command "$c = Get-Content -Raw '.env.example'; $c = $c.Replace('replace_with_strong_db_password', [guid]::NewGuid().ToString('N')); $c = $c.Replace('replace_with_strong_root_password', [guid]::NewGuid().ToString('N')); [System.IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), $c, [System.Text.UTF8Encoding]::new($false))"
 if errorlevel 1 (
@@ -151,10 +148,7 @@ exit /b 0
 
 :ensure_env_local
 if not exist ".env" (
-    if not exist ".env.example" (
-        echo [ERROR] Neither .env nor .env.example was found in %CD%.
-        exit /b 1
-    )
+    if not exist ".env.example" goto :missing_env_example
     copy /y ".env.example" ".env" >nul
 )
 powershell -NoProfile -Command "$raw = Get-Content -Raw '.env'; if ($raw -match '(?m)^DB_PASSWORD=\s*(?:replace_with_strong_db_password)?\s*$') { exit 10 } else { exit 0 }"
@@ -163,6 +157,10 @@ if errorlevel 10 (
     call :prompt_mysql_creds
 )
 exit /b 0
+
+:missing_env_example
+echo [ERROR] Neither .env nor .env.example was found in %CD%.
+exit /b 1
 
 :prompt_mysql_creds
 set "INPUT_DB_USER="
@@ -248,43 +246,46 @@ if not defined MYSQL_EXE (
 
 :mysql_verify_loop
 set "MYSQL_PWD=%DB_PASSWORD%"
-set "TBL_COUNT="
-for /f "usebackq delims=" %%C in (`powershell -NoProfile -Command "$out = & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER -N -s -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=''learnsphere'' AND table_name=''users'';' 2>&1; if ($LASTEXITCODE -ne 0) { 'ERR:' + ($out -join ' ') } else { ($out -join '').Trim() }"`) do set "TBL_COUNT=%%C"
-if "%TBL_COUNT:~0,4%"=="ERR:" (
-    echo.
-    echo [ERROR] MySQL authentication failed for '%DB_USER%': %TBL_COUNT:~4%
-    set "MYSQL_PWD="
-    set "RETRY_DB="
-    set /p "RETRY_DB=        Update MySQL credentials in .env and retry now? [Y/n]: "
-    if /I "%RETRY_DB%"=="n" exit /b 1
-    call :prompt_mysql_creds
-    call :load_env_file
-    set "APP_BASE_URL=http://localhost:%TOMCAT_PORT%/learnsphere"
-    goto :mysql_verify_loop
-)
-if "%TBL_COUNT%"=="" (
-    echo [ERROR] Could not verify MySQL connection for user '%DB_USER%'.
+powershell -NoProfile -Command "$out = & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER -N -s -e 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=''learnsphere'' AND table_name=''users'';' 2>&1; if ($LASTEXITCODE -ne 0) { Write-Host ('[ERROR] MySQL check failed for ' + $env:DB_USER + ': ' + ($out -join ' ')); exit 20 }; $c = ($out -join '').Trim(); if ($c -eq '0') { exit 10 }; exit 0"
+set "DB_CHECK_RC=%errorlevel%"
+if "%DB_CHECK_RC%"=="20" goto :mysql_auth_failed
+if "%DB_CHECK_RC%"=="10" goto :mysql_init_schema
+if not "%DB_CHECK_RC%"=="0" (
+    echo [ERROR] Could not verify MySQL database connection.
     set "MYSQL_PWD="
     exit /b 1
 )
-if "%TBL_COUNT%"=="0" (
-    echo [INFO] Initializing learnsphere database schema...
-    powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\schema.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER; exit $LASTEXITCODE"
-    if errorlevel 1 (
-        echo [ERROR] Failed importing database\schema.sql.
-        set "MYSQL_PWD="
-        exit /b 1
-    )
-    if /I "%APP_ENV%"=="development" (
-        echo [INFO] Loading development sample data ^(database\seed.sql^)...
-        powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\seed.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER learnsphere; exit $LASTEXITCODE"
-        if errorlevel 1 (
-            echo [ERROR] Failed importing database\seed.sql.
-            set "MYSQL_PWD="
-            exit /b 1
-        )
-    )
+goto :mysql_ready
+
+:mysql_auth_failed
+echo.
+set "MYSQL_PWD="
+set "RETRY_DB="
+set /p "RETRY_DB=        Update MySQL credentials in .env and retry now? [Y/n]: "
+if /I "%RETRY_DB:~0,1%"=="n" exit /b 1
+call :prompt_mysql_creds
+call :load_env_file
+set "APP_BASE_URL=http://localhost:%TOMCAT_PORT%/learnsphere"
+goto :mysql_verify_loop
+
+:mysql_init_schema
+echo [INFO] Initializing learnsphere database schema...
+powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\schema.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER; exit $LASTEXITCODE"
+if errorlevel 1 (
+    echo [ERROR] Failed importing database\schema.sql.
+    set "MYSQL_PWD="
+    exit /b 1
 )
+if /I not "%APP_ENV%"=="development" goto :mysql_ready
+echo [INFO] Loading development sample data ^(database\seed.sql^)...
+powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 'database\seed.sql' | & $env:MYSQL_EXE --protocol=tcp --default-character-set=utf8mb4 -u $env:DB_USER learnsphere; exit $LASTEXITCODE"
+if errorlevel 1 (
+    echo [ERROR] Failed importing database\seed.sql.
+    set "MYSQL_PWD="
+    exit /b 1
+)
+
+:mysql_ready
 echo [OK] MySQL connected ^(user '%DB_USER%', learnsphere schema ready^).
 set "MYSQL_PWD="
 exit /b 0

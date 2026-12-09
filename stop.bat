@@ -47,27 +47,30 @@ if errorlevel 1 goto :done
 
 :stop_local
 call :detect_tomcat
-if not defined CATALINA_HOME (
-    echo [WARN] Neither running Docker daemon nor Apache Tomcat 10.1 installation found.
-    goto :done
-)
+if not defined CATALINA_HOME goto :no_tomcat
 call :detect_tomcat_port
 
 powershell -NoProfile -Command "$c = New-Object System.Net.Sockets.TcpClient; try { $c.Connect('127.0.0.1', %TOMCAT_PORT%); $c.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
-if errorlevel 1 (
-    echo [INFO] Local Tomcat on port %TOMCAT_PORT% is already stopped.
-) else (
-    echo [INFO] Stopping local Apache Tomcat 10.1 on port %TOMCAT_PORT% ^(%CATALINA_HOME%^)...
-    call "%CATALINA_HOME%\bin\shutdown.bat"
-    powershell -NoProfile -Command "Start-Sleep -Seconds 2" >nul 2>&1
-    echo [OK] Local Tomcat shutdown requested.
-)
+if errorlevel 1 goto :tomcat_already_stopped
 
-if /I "%~1"=="--clean" (
-    if exist "%CATALINA_HOME%\webapps\learnsphere.war" del /f /q "%CATALINA_HOME%\webapps\learnsphere.war"
-    if exist "%CATALINA_HOME%\webapps\learnsphere" rmdir /s /q "%CATALINA_HOME%\webapps\learnsphere"
-    echo [OK] Removed deployed learnsphere WAR from local Tomcat webapps.
-)
+echo [INFO] Stopping local Apache Tomcat 10.1 on port %TOMCAT_PORT% ^(%CATALINA_HOME%^)...
+call "%CATALINA_HOME%\bin\shutdown.bat"
+powershell -NoProfile -Command "Start-Sleep -Seconds 2" >nul 2>&1
+echo [OK] Local Tomcat shutdown requested.
+goto :check_clean_flag
+
+:no_tomcat
+echo [WARN] Neither running Docker daemon nor Apache Tomcat 10.1 installation found.
+goto :done
+
+:tomcat_already_stopped
+echo [INFO] Local Tomcat on port %TOMCAT_PORT% is already stopped.
+
+:check_clean_flag
+if /I not "%~1"=="--clean" goto :done
+if exist "%CATALINA_HOME%\webapps\learnsphere.war" del /f /q "%CATALINA_HOME%\webapps\learnsphere.war"
+if exist "%CATALINA_HOME%\webapps\learnsphere" rmdir /s /q "%CATALINA_HOME%\webapps\learnsphere"
+echo [OK] Removed deployed learnsphere WAR from local Tomcat webapps.
 goto :done
 
 :detect_tomcat
